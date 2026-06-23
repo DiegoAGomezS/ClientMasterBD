@@ -272,48 +272,68 @@ INSERT INTO Operaciones.Tarea_Seguimiento (Id_Interaccion, Tarea_Seguimiento, Fe
 GO
 
 -- ==========================================================================================
--- SECCIÓN DE CONSULTAS DE VERIFICACIÓN
+-- Paso 6: EVIDENCIA DE FUNCIONAMIENTO DEL CRUD (DEMOSTRACIÓN PASO A PASO)
 -- ==========================================================================================
-PRINT '--- Verificación de datos cargados en ClientMasterBD ---';
-SELECT * FROM Seguridad.Rol;
-SELECT * FROM Seguridad.Usuario;
-SELECT * FROM Comercial.Cliente;
-SELECT * FROM Operaciones.Interaccion;
-SELECT * FROM Operaciones.Tarea_Seguimiento;
+
+-- ------------------------------------------------------------------------------------------
+-- 1. OPERACIÓN: CREAR (Registro de nueva información)
+-- ------------------------------------------------------------------------------------------
+INSERT INTO Comercial.Cliente (Identificacion_Cliente, Nombre_Cliente, Tipo_Cliente, Direccion_Cliente, Estado_Cliente)
+VALUES ('002-555555-0005X', N'Sistemas Globales S.A.', 'Corporativo', N'Estelí', 'Activo');
+
+INSERT INTO Comercial.Telefono_Cliente (Identificacion_Cliente, Numero_Telefono) 
+VALUES ('002-555555-0005X', '2713-9999');
+
+INSERT INTO Comercial.Correo_Cliente (Identificacion_Cliente, Correo_Electronico)
+VALUES ('002-555555-0005X', 'soporte@sistemasglobales.com');
 GO
 
--- Verificación de integridad referencial
-PRINT '--- Verificación de integridad referencial ---';
-SELECT c.Identificacion_Cliente, c.Nombre_Cliente, i.Descripcion_Interaccion
-FROM Comercial.Cliente c
-JOIN Operaciones.Interaccion i ON c.Identificacion_Cliente = i.Identificacion_Cliente;
-GO
-
--- Verificar las relaciones de todas las entidades del sistema
+-- ------------------------------------------------------------------------------------------
+-- 2. OPERACIÓN: CONSULTAR (Visualización de datos almacenados)
+-- ------------------------------------------------------------------------------------------
 SELECT 
-    obj.name AS [Nombre_Restriccion_FK],
-    sch_parent.name AS [Esquema_Hijo],
-    tab_parent.name AS [Tabla_Hija_Con_FK],
-    col_parent.name AS [Columna_FK],
-    sch_ref.name AS [Esquema_Padre],
-    tab_ref.name AS [Tabla_Padre_Con_PK],
-    col_ref.name AS [Columna_PK]
-FROM sys.foreign_key_columns fkc
-INNER JOIN sys.objects obj 
-    ON fkc.constraint_object_id = obj.object_id
-INNER JOIN sys.tables tab_parent 
-    ON fkc.parent_object_id = tab_parent.object_id
-INNER JOIN sys.schemas sch_parent 
-    ON tab_parent.schema_id = sch_parent.schema_id
-INNER JOIN sys.columns col_parent 
-    ON fkc.parent_object_id = col_parent.object_id 
-    AND fkc.parent_column_id = col_parent.column_id
-INNER JOIN sys.tables tab_ref 
-    ON fkc.referenced_object_id = tab_ref.object_id
-INNER JOIN sys.schemas sch_ref 
-    ON tab_ref.schema_id = sch_ref.schema_id
-INNER JOIN sys.columns col_ref 
-    ON fkc.referenced_object_id = col_ref.object_id 
-    AND fkc.referenced_column_id = col_ref.column_id
-ORDER BY [Esquema_Hijo], [Tabla_Hija_Con_FK];
+    CLI.Identificacion_Cliente AS [ID Cliente],
+    CLI.Nombre_Cliente AS [Nombre Empresa],
+    CLI.Tipo_Cliente AS [Tipo],
+    CLI.Direccion_Cliente AS [Dirección],
+    TEL.Numero_Telefono AS [Teléfono Principal],
+    COR.Correo_Electronico AS [Correo Corporativo],
+    CLI.Estado_Cliente AS [Estado Actual]
+FROM Comercial.Cliente CLI
+INNER JOIN Comercial.Telefono_Cliente TEL ON CLI.Identificacion_Cliente = TEL.Identificacion_Cliente
+INNER JOIN Comercial.Correo_Cliente COR ON CLI.Identificacion_Cliente = COR.Identificacion_Cliente
+WHERE CLI.Identificacion_Cliente = '002-555555-0005X';
+GO
+
+-- ------------------------------------------------------------------------------------------
+-- 3. OPERACIÓN: ACTUALIZAR (Modificación de registros existentes)
+-- ------------------------------------------------------------------------------------------
+UPDATE Comercial.Cliente 
+SET Direccion_Cliente = N'Estelí, del Parque Central 2 cuadras al Norte', 
+    Estado_Cliente = 'Inactivo',
+    updated_at = GETDATE()
+WHERE Identificacion_Cliente = '002-555555-0005X';
+
+SELECT 
+    Identificacion_Cliente AS [ID Cliente],
+    Nombre_Cliente AS [Cliente],
+    Direccion_Cliente AS [Nueva Dirección],
+    Estado_Cliente AS [Nuevo Estado],
+    updated_at AS [Fecha Modificación]
+FROM Comercial.Cliente 
+WHERE Identificacion_Cliente = '002-555555-0005X';
+GO
+
+-- ------------------------------------------------------------------------------------------
+-- 4. OPERACIÓN: ELIMINAR (Gestión de eliminación de información)
+-- ------------------------------------------------------------------------------------------
+DELETE FROM Comercial.Cliente 
+WHERE Identificacion_Cliente = '002-555555-0005X';
+
+SELECT 
+    COUNT(*) AS [Registros en Cliente],
+    (SELECT COUNT(*) FROM Comercial.Telefono_Cliente WHERE Identificacion_Cliente = '002-555555-0005X') AS [Registros en Teléfonos],
+    (SELECT COUNT(*) FROM Comercial.Correo_Cliente WHERE Identificacion_Cliente = '002-555555-0005X') AS [Registros en Correos]
+FROM Comercial.Cliente 
+WHERE Identificacion_Cliente = '002-555555-0005X';
 GO
