@@ -317,3 +317,33 @@ INNER JOIN sys.columns col_ref
     AND fkc.referenced_column_id = col_ref.column_id
 ORDER BY [Esquema_Hijo], [Tabla_Hija_Con_FK];
 GO
+
+-- Control de tickets de soporte por prioridad
+SELECT
+    Prioridad_Ticket AS Prioridad,
+    COUNT(*) AS Cantidad
+FROM Operaciones.Ticket_Soporte
+GROUP BY Prioridad_Ticket
+ORDER BY Prioridad_Ticket;
+
+
+--Resumen Estadístico de Interacciones por Tipo
+
+SELECT
+    Tipo_Interaccion AS Tipo,
+    COUNT(*) AS Total
+FROM Operaciones.Interaccion
+GROUP BY Tipo_Interaccion
+ORDER BY Tipo_Interaccion;
+
+
+--Tareas de Seguimiento Pendientes y Fechas Límite
+
+SELECT
+    Id_Tarea,
+    Tarea_Seguimiento,
+    Fecha_Limite_Tarea,
+    Estado_Tarea
+FROM Operaciones.Tarea_Seguimiento
+WHERE Estado_Tarea = 'Pendiente'
+ORDER BY Fecha_Limite_Tarea;
